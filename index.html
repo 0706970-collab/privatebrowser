@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Private Browser</title>
+  <style>
+    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Arial, sans-serif; }
+    .tabs { display: flex; background: #121212; border-bottom: 1px solid #333; }
+    .tab {
+      display: flex; align-items: center; padding: 10px; cursor: pointer; border-right: 1px solid #333;
+      background: #1e1e1e; color: #eee;
+    }
+    .tab.active { background: #000; font-weight: bold; }
+    .tab .close {
+      margin-left: 10px; font-weight: bold; color: #f44336; background: none; border: none; cursor: pointer;
+    }
+    .add-tab {
+      padding: 10px; cursor: pointer; background: #2d2d2d; color: #fff; border-left: 1px solid #333;
+    }
+    iframe {
+      width: 100%; height: calc(100vh - 50px); border: none; position: absolute; top: 50px;
+    }
+  </style>
+</head>
+<body>
+  <div class="tabs" id="tabsContainer">
+    <div class="tab active" data-id="tab1" onclick="switchTab('tab1')">
+      Tab 1 <button class="close" onclick="closeTab('tab1');event.stopPropagation()">✕</button>
+    </div>
+    <div class="add-tab" onclick="addTab()">+</div>
+  </div>
+<iframe id="tab1" src="https://google.com/search?igu=1&theme=2" credentialless="on"></iframe>   
+
+  <script>
+    let tabCounter = 1;
+    const activeTabs = new Set(["tab1"]);
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('iframe').forEach(f => f.style.visibility = 'hidden');
+      document.querySelector(`.tab[data-id="${id}"]`).classList.add('active');
+      document.getElementById(id).style.visibility = 'visible';
+    }
+
+    function closeTab(id) {
+      if (activeTabs.size === 1) return;
+      const tab = document.querySelector(`.tab[data-id="${id}"]`);
+      tab.remove();
+      document.getElementById(id).remove();
+      activeTabs.delete(id);
+      const newActive = Array.from(activeTabs)[0];
+      switchTab(newActive);
+    }
+
+    function addTab() {
+      const newId = `tab${++tabCounter}`;
+      activeTabs.add(newId);
+
+      const tab = document.createElement('div');
+      tab.className = 'tab';
+      tab.dataset.id = newId;
+      tab.innerHTML = `Tab ${tabCounter} <button class="close" onclick="closeTab('${newId}');event.stopPropagation()">✕</button>`;
+      tab.onclick = () => switchTab(newId);
+      const addTabButton = document.querySelector('.add-tab');
+      addTabButton.insertAdjacentElement('beforebegin', tab);
+
+      const iframe = document.createElement('iframe');
+      iframe.id = newId;
+      iframe.src = 'https://google.com/search?igu=1&theme=2';
+      iframe.credentialless = 'on';
+      iframe.style.visibility = 'hidden';
+      iframe.style.position = 'absolute';
+      iframe.style.top = '50px';
+      document.body.appendChild(iframe);
+
+      switchTab(newId);
+    }
+  </script>
+</body>
+</html>   
